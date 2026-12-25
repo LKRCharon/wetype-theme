@@ -60,6 +60,11 @@ if [[ "$mode" == "post-install" ]]; then
 else
     confirmation_prompt="Press Return after re-adding and selecting WeType to verify TIS again: "
 fi
+if [[ "${WETYPE_CLI_LANG:-en}" == zh ]]; then
+    # Line-oriented output must flush before read waits for an answer.
+    echo "重新添加并选中微信输入法后，请按回车键再次检查。"
+    confirmation_prompt=""
+fi
 if ! IFS= read -r -p "$confirmation_prompt" confirmation; then
     echo "No confirmation received; TIS recovery is incomplete." >&2
     exit 1

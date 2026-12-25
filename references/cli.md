@@ -4,6 +4,18 @@ The CLI wraps the validated local workflow. It never downloads WeType,
 modifies the official source bundle, stores credentials, or changes the
 installed app without an explicit `apply` command.
 
+## 中文输出
+
+```bash
+wetype-theme apply macBlue --lang zh
+wetype-theme status --lang zh
+wetype-theme tis-check --lang zh
+wetype-theme --help --lang zh
+```
+
+语言选项只影响本次命令。省略参数或指定 `--lang en` 使用英文。
+系统密码提示、签名工具日志和底层诊断可能保留原文。输入管理员密码时终端不会显示字符。
+
 ## After an official update
 
 Once configured, run `wetype-theme apply macBlue` again after updating the

@@ -17,6 +17,29 @@ config_file="$config_dir/cli-config.plist"
 installed_bundle="/Library/Input Methods/WeType.app"
 
 usage() {
+    if [[ "$WETYPE_CLI_LANG" == zh ]]; then
+        cat <<'ZH'
+微信输入法主题工具
+用法：wetype-theme 命令 [主题] [--lang zh|en]
+主题：macBlue（蓝色）、rosePink（玫瑰粉）、wechatGreen（微信绿）
+示例：wetype-theme apply macBlue --lang zh
+
+  list                 列出主题
+  install-cli          安装命令行快捷方式
+  configure --official PATH [--identity SHA1] [--team-id TEAM] [--work-dir PATH]
+                       配置官方包、签名和工作目录
+  doctor               检查配置
+  sync                 导入已安装的官方版本
+  plan THEME           预览安装计划
+  build THEME          构建并签名，不安装
+  cache-all            缓存所有主题
+  apply THEME          安装主题并检查输入源，按终端提示输入管理员密码
+  status               检查签名、补丁和输入源
+  tis-check            检查快捷键并引导恢复输入源
+  settings-check       检查设置页能否启动
+ZH
+        return
+    fi
     cat <<'USAGE'
 Usage:
   wetype-theme list
@@ -27,11 +50,12 @@ Usage:
   wetype-theme build THEME
   wetype-theme cache-all
   wetype-theme sync
-  wetype-theme apply THEME
+  wetype-theme apply THEME [--lang zh|en]
   wetype-theme status
   wetype-theme tis-check
   wetype-theme settings-check
 
+Use --lang zh for Chinese output (default: en). 中文示例：wetype-theme apply macBlue --lang zh
 Themes: macBlue, rosePink, wechatGreen
 
 Configure once with an untouched official WeType.app. Then `wetype-theme apply macBlue`
@@ -337,6 +361,31 @@ sync_installed() {
     load_config
     /bin/bash "$script_dir/sync_official.sh" "$installed_bundle" "$work_dir" "$config_file"
 }
+
+# Keep internal diagnostic strings unchanged for TIS recovery.
+export WETYPE_CLI_LANG=en
+args=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --lang)
+            [[ $# -ge 2 ]] || fail "--lang requires zh or en / 请指定 zh 或 en"
+            WETYPE_CLI_LANG="$2"
+            shift ;;
+        --lang=*) WETYPE_CLI_LANG="${1#*=}" ;;
+        *) args+=("$1") ;;
+    esac
+    shift
+done
+set -- ${args[@]+"${args[@]}"}
+case "$WETYPE_CLI_LANG" in
+    zh|zh-CN|zh-Hans)
+        WETYPE_CLI_LANG=zh
+        exec 2> >(/usr/bin/perl "$script_dir/zh_output.pl" >&2)
+        exec > >(/usr/bin/perl "$script_dir/zh_output.pl")
+        ;;
+    en) ;;
+    *) fail "Unsupported language / 不支持的语言，请使用 --lang zh 或 --lang en" ;;
+esac
 
 cmd="${1:-help}"
 if [[ $# -gt 0 ]]; then shift; fi

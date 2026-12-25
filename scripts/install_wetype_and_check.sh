@@ -38,6 +38,9 @@ if ! /bin/bash "$script_dir/check_settings_launch.sh" "$source_bundle"; then
     exit 1
 fi
 
+if [[ "${WETYPE_CLI_LANG:-en}" == zh ]]; then
+    echo "即将安装主题。如终端提示 Password，请输入本机管理员密码并按回车，输入时不会显示字符。"
+fi
 /usr/bin/sudo /bin/bash "$script_dir/install_wetype.sh" \
     "$source_bundle" "$installed_bundle" "$backup_dir" --from-checked-wrapper
 

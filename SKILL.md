@@ -2,7 +2,7 @@
 name: wetype-macos-customization
 description: Customize and troubleshoot WeType on macOS, including a cached local CLI for selectable macBlue, rosePink, and wechatGreen themes on builds 657, 684, 689, 697, and 702, guarded patches, signing, installation, post-color TIS checks, input-source recovery, and rollback.
 metadata:
-  version: "0.3.16"
+  version: "0.3.17"
 ---
 
 # WeType macOS customization
@@ -19,8 +19,8 @@ the skill version and its bundled patch profiles:
 
 | Skill version | WeType version | Support level |
 | --- | --- | --- |
-| v0.3.16 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
-| v0.3.16 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
+| v0.3.17 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
+| v0.3.17 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
 
 A later WeType build may retain enough of the same layout for this workflow to
 apply, but native offsets, Flutter AOT instructions, asset records, signing
@@ -107,6 +107,8 @@ After configuration, a theme change is one command:
 ```bash
 wetype-theme apply macBlue
 ```
+
+Append `--lang zh` for Chinese terminal guidance, including TIS recovery. The default is English.
 
 The command reuses a verified signed cache when available. On a cache miss, it
 builds from the verified official source, signs and verifies the candidate,
