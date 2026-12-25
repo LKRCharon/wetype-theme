@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks for guarded WeType 697 Dart color serialization."""
+"""Regression checks for guarded WeType 697 and 702 Dart color serialization."""
 
 import pathlib
 import subprocess
@@ -30,9 +30,9 @@ def source_slice(arch):
     return data
 
 
-def run(mode, arch, path, theme):
+def run(mode, arch, path, theme, build="697"):
     return subprocess.run(
-        ["/usr/bin/perl", str(SCRIPT), mode, "697", arch, str(path), theme],
+        ["/usr/bin/perl", str(SCRIPT), mode, build, arch, str(path), theme],
         capture_output=True,
         text=True,
         check=False,
@@ -56,6 +56,20 @@ class SnapshotColorTests(unittest.TestCase):
                         self.assertEqual(run("verify", arch, path, theme).returncode, 0)
                         self.assertEqual(run("patch", arch, path, theme).returncode, 0)
                         self.assertEqual(path.read_bytes(), patched)
+
+    def test_702_matches_known_colors_in_both_slices(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "slice"
+            for arch in OFFSETS:
+                for theme, values in TARGETS.items():
+                    expected = source_slice(arch)
+                    path.write_bytes(expected)
+                    for offset, value in zip(OFFSETS[arch], values):
+                        expected[offset : offset + 4] = bytes.fromhex(value)
+                    result = run("patch", arch, path, theme, "702")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(path.read_bytes(), expected)
+                    self.assertEqual(run("verify", arch, path, theme, "702").returncode, 0)
 
     def test_unknown_value_is_rejected_without_partial_writes(self):
         with tempfile.TemporaryDirectory() as directory:

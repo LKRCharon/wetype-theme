@@ -8,6 +8,7 @@ wetype_3_require_profile() {
         684) expected_version=3.0.1 ;;
         689) expected_version=3.0.2 ;;
         697) expected_version=3.0.3 ;;
+        702) expected_version=3.0.4 ;;
         *)
             echo "no WeType 3 patch profile for build: $expected_build" >&2
             return 2

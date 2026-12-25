@@ -24,7 +24,7 @@ short_version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$s
 build=$(/usr/bin/plutil -extract CFBundleVersion raw -o - "$source_bundle/Contents/Info.plist")
 case "$short_version:$build" in
     2.2.3:657) verifier=("$script_dir/verify_wetype_657.sh") ;;
-    3.0.1:684|3.0.2:689|3.0.3:697) verifier=("$script_dir/verify_wetype_3.sh" "$build") ;;
+    3.0.1:684|3.0.2:689|3.0.3:697|3.0.4:702) verifier=("$script_dir/verify_wetype_3.sh" "$build") ;;
     *) echo "no install verifier for WeType $short_version ($build)" >&2; exit 1 ;;
 esac
 if ! verification=$(/bin/bash "${verifier[@]}" "$source_bundle" 2>&1); then

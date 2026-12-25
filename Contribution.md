@@ -29,7 +29,7 @@
 
 候选窗主题主色应在 `nativeCandidate`、`namedColors.candidate` 与 `appearanceSelectedBackground` 之间保持一致。若某个官方表面确实使用不同颜色，应在配置说明及参考文档中写明依据。
 
-`appearanceSelectedBackground` 和 `appearanceSelectedBackgroundDark` 是主题设计值。697 的构建器会通过 `aot_snapshot_colors.pl` 将设置页的六个颜色值编码为 Dart 有符号变长整数，并保留原始记录宽度。`settingsAccentDark` 单独定义设置页深色档。不能把 ARGB 原始字节直接写入快照；657、684、689 的同类记录暂时保持原值，只有完成对应版本的启动和实际渲染验证后才能启用。
+`appearanceSelectedBackground` 和 `appearanceSelectedBackgroundDark` 是主题设计值。697 和 702 的构建器会通过 `aot_snapshot_colors.pl` 将设置页的六个颜色值编码为 Dart 有符号变长整数，并保留原始记录宽度。`settingsAccentDark` 单独定义设置页深色档。不能把 ARGB 原始字节直接写入快照；657、684、689 的同类记录暂时保持原值，只有完成对应版本的启动和实际渲染验证后才能启用。
 
 ## 3. 使用预览器
 

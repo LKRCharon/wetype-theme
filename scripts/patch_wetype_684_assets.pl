@@ -8,9 +8,9 @@ use WetypeTheme qw(load_theme hex_rgb);
 my ($path, $theme_name, $build) = @ARGV;
 $build //= '684';
 my $theme = load_theme($theme_name // 'rosePink');
-die "usage: patch_wetype_684_assets.pl ASSETS_CAR [THEME] [684|689|697]\n" unless $path;
+die "usage: patch_wetype_684_assets.pl ASSETS_CAR [THEME] [684|689|697|702]\n" unless $path;
 die "unsupported Assets.car patch profile: $build\n"
-    unless $build eq '684' || $build eq '689' || $build eq '697';
+    unless $build eq '684' || $build eq '689' || $build eq '697' || $build eq '702';
 
 open my $fh, '+<:raw', $path or die "$path: $!\n";
 local $/;
@@ -44,7 +44,7 @@ sub patch_color_record {
     }
 }
 
-# Builds 684, 689, and 697 store named colors as four consecutive normalized doubles (RGBA); 697 uses its own record offsets.
+# Builds 684, 689, and 697 store named colors as four consecutive normalized doubles (RGBA); 697 and 702 share the same record offsets.
 # Patch only the RGB tuple; alpha stays 1. Every record start was cross-checked
 # against assetutil's name, appearance, and color-component output.
 my $named = $theme->{namedColors};
@@ -74,7 +74,7 @@ my @v_menu_records_697 = (
     [0x73ccb4, [35, 200, 145], hex_rgb($named->{accent}), 'bg04 dark V-menu accent'],
     [0x73ea64, [35, 200, 145], hex_rgb($named->{accent}), 'bg04 Aqua V-menu accent'],
 );
-my @v_menu_records = $build eq '697' ? @v_menu_records_697 : @v_menu_records_684;
+my @v_menu_records = ($build eq '697' || $build eq '702') ? @v_menu_records_697 : @v_menu_records_684;
 for my $record (@v_menu_records) {
     patch_color_record(@$record);
 }

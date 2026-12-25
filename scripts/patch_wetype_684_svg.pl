@@ -10,7 +10,7 @@ my ($root, $theme_name, $build) = @ARGV;
 $build //= '684';
 my $theme = load_theme($theme_name // 'rosePink');
 my $expected = load_svg_counts($build);
-die "usage: patch_wetype_684_svg.pl FLUTTER_ASSETS_ROOT [THEME] [684|689|697]\n" unless $root;
+die "usage: patch_wetype_684_svg.pl FLUTTER_ASSETS_ROOT [THEME] [684|689|697|702]\n" unless $root;
 
 my %replacements = %{ $theme->{svgMap} };
 my %target_expected;

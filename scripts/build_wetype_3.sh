@@ -10,7 +10,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 source "$script_dir/wetype_3_profile.sh"
 
 if [[ -z "$build" || -z "$official" || -z "$custom" ]]; then
-    echo "usage: $0 684|689|697 OFFICIAL_BUNDLE NEW_CUSTOM_BUNDLE [macBlue|rosePink|wechatGreen]" >&2
+    echo "usage: $0 684|689|697|702 OFFICIAL_BUNDLE NEW_CUSTOM_BUNDLE [macBlue|rosePink|wechatGreen]" >&2
     exit 2
 fi
 /usr/bin/perl "$script_dir/theme_query.pl" "$theme" connectIcon >/dev/null

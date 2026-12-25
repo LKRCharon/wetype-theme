@@ -7,7 +7,7 @@ use POSIX qw(floor);
 use WetypeTheme qw(load_theme hex_rgb);
 
 my ($mode, $build, $arch, $path, $theme_name) = @ARGV;
-die "usage: $0 patch|verify 657|684|689|697 arm64|x86_64 THIN_APP_FILE THEME\n"
+die "usage: $0 patch|verify 657|684|689|697|702 arm64|x86_64 THIN_APP_FILE THEME\n"
     unless defined $theme_name && defined $path
         && defined $mode && ($mode eq 'patch' || $mode eq 'verify')
         && defined $arch && ($arch eq 'arm64' || $arch eq 'x86_64');
@@ -33,6 +33,8 @@ my %offsets = (
         x86_64 => [0x561032, 0x561037, 0x561046, 0x560f1b, 0x560f65, 0x56104b],
     },
 );
+# Official 702 and 697 Settings binaries are byte-identical.
+$offsets{702} = $offsets{697};
 die "unsupported AOT snapshot profile: $build $arch\n"
     unless defined $build && ref($offsets{$build}) eq 'HASH'
         && ref($offsets{$build}{$arch}) eq 'ARRAY';
@@ -41,7 +43,7 @@ my $theme = load_theme($theme_name);
 my @source = ('#23C891', '#00A86F', '#00B176', '#00D48E', '#16AC66', '#E8F7F0');
 # Preserve older build snapshots until their matching runtime/serialization has
 # been confirmed on those builds. Build 697 was decoded and checked visually.
-my @target = $build eq '697' ? (
+my @target = ($build eq '697' || $build eq '702') ? (
     $theme->{settingsAccent},
     $theme->{settingsAccentDark},
     $theme->{appearanceSelectedBackground},

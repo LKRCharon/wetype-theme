@@ -8,10 +8,10 @@ use WetypeTheme qw(load_theme hex_rgb);
 my ($arch, $path, $build, $theme_name) = @ARGV;
 $build //= '684';
 my $theme = load_theme($theme_name // 'rosePink');
-die "usage: patch_wetype_684_colors.pl arm64|x86_64 THIN_APP_FRAMEWORK_FILE [684|689|697]\n"
+die "usage: patch_wetype_684_colors.pl arm64|x86_64 THIN_APP_FRAMEWORK_FILE [684|689|697|702]\n"
     unless $arch && $path && ($arch eq 'arm64' || $arch eq 'x86_64');
 
-die "unsupported Flutter patch profile: $build\n" unless $build eq '684' || $build eq '689' || $build eq '697';
+die "unsupported Flutter patch profile: $build\n" unless $build eq '684' || $build eq '689' || $build eq '697' || $build eq '702';
 
 # Offsets in the color table use build 684 as the reference. Each range
 # below bounds a checked group of equivalent 689 instructions or records.
@@ -186,10 +186,10 @@ my %offsets_697_x86_64 = (
 
 sub profile_offset {
     my ($offset) = @_;
-    if ($build eq '697') {
+    if ($build eq '697' || $build eq '702') { # Identical official App.framework
         my $offsets = $arch eq 'arm64' ? \%offsets_697_arm64 : \%offsets_697_x86_64;
         return $offsets->{$offset}
-            // die sprintf("no 697 Flutter patch offset for 0x%x\n", $offset);
+            // die sprintf("no $build Flutter patch offset for 0x%x\n", $offset);
     }
     return $offset if $build eq '684';
     for my $region (@regions_689) {

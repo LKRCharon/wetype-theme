@@ -1,8 +1,8 @@
 ---
 name: wetype-macos-customization
-description: Customize and troubleshoot WeType on macOS, including a cached local CLI for selectable macBlue, rosePink, and wechatGreen themes on builds 657, 684, 689, and 697, guarded patches, signing, installation, post-color TIS checks, input-source recovery, and rollback.
+description: Customize and troubleshoot WeType on macOS, including a cached local CLI for selectable macBlue, rosePink, and wechatGreen themes on builds 657, 684, 689, 697, and 702, guarded patches, signing, installation, post-color TIS checks, input-source recovery, and rollback.
 metadata:
-  version: "0.3.14"
+  version: "0.3.15"
 ---
 
 # WeType macOS customization
@@ -19,8 +19,8 @@ the skill version and its bundled patch profiles:
 
 | Skill version | WeType version | Support level |
 | --- | --- | --- |
-| v0.3.14 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), and 3.0.3 (697) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Build 697 also patches decoded Dart snapshot colors. |
-| v0.3.14 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
+| v0.3.15 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
+| v0.3.15 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
 
 A later WeType build may retain enough of the same layout for this workflow to
 apply, but native offsets, Flutter AOT instructions, asset records, signing
@@ -53,6 +53,7 @@ Load the references that match the task:
   compatibility, and validation results.
 - `references/697-reverse-engineering.md`: 697 fingerprints, thin-file offsets,
   source-color counts, and validation results.
+- `references/702-reverse-engineering.md`: native offsets and evidence for reusing the 697 Settings profile.
 - `references/xcode-signing.md`: Apple Account, Xcode, certificate/private-key
   recovery, entitlements, and signing pitfalls.
 - `references/installation-and-troubleshooting.md`: installation, enabling,
@@ -71,7 +72,7 @@ Load the references that match the task:
 - `scripts/check_input_source_state.sh`: live shortcut and TIS checks independent
   of the installed theme-patch verifier.
 - `scripts/aot_snapshot_colors.pl`: patches and verifies six decoded Dart color
-  values on build 697 and guards the original values on older builds.
+  values on builds 697 and 702 and guards the original values on older builds.
 - `scripts/check_settings_launch.sh`: starts and stops its own hidden Settings
   instance to detect immediate startup failures.
 - `references/runtime-theme.md`: findings on built-in runtime color controls
@@ -82,7 +83,7 @@ Load the references that match the task:
 For the Appearance settings preview, use the theme's
 `appearanceSelectedBackground` as the selected candidate fill. Keep it tied to
 `nativeCandidate`; do not substitute the first, lightest gradient stop.
-On build 697, the builder encodes this color and the related settings accents
+On builds 697 and 702, the builder encodes this color and the related settings accents
 as Dart signed variable-length integers. Prior raw ARGB writes crashed the
 Settings app. Builds 657, 684, and 689 retain the original snapshot fields
 until the new encoding has also been validated in those versions.
@@ -144,8 +145,8 @@ Check the version and bundle shape before any patch:
 /usr/bin/codesign --verify --deep --strict "$OFFICIAL"
 ```
 
-The 3.x scripts select build 684 for `3.0.1`, build 689 for `3.0.2`, and
-build 697 for `3.0.3`. All profiles expect universal `arm64 x86_64` main and
+The 3.x scripts select build 684 for `3.0.1`, build 689 for `3.0.2`,
+build 697 for `3.0.3`, and build 702 for `3.0.4`. All profiles expect universal `arm64 x86_64` main and
 Flutter AOT executables.
 Keep a separate untouched official copy and compare its hashes with the
 reference for that build. For an unlisted build, derive and validate a
@@ -322,13 +323,13 @@ Start with the surface map rather than guessing where a green pixel came from:
 | Candidate selected background | native ARM64/x86_64 plus `Assets.car` | patch main thin slices and named color records |
 | Native voice ripple | `Contents/MacOS/WeType` | patch normalized floating-point channel constants in both slices |
 | Appearance `ExampleBox` | Flutter `App.framework` AOT | patch four instruction groups per architecture |
-| Settings selected controls and Appearance candidate fill (697) | Flutter `App.framework` serialized Dart colors | use `aot_snapshot_colors.pl` and preserve each record's byte width |
+| Settings selected controls and Appearance candidate fill (697 and 702) | Flutter `App.framework` serialized Dart colors | use `aot_snapshot_colors.pl` and preserve each record's byte width |
 | Common/multi-device/phone buttons | Flutter `App.framework` AOT | patch their separate start/end groups |
 | Settings SVG icon | Flutter assets | guarded literal replacement |
 | Settings connect computer/phone icon | Flutter PNG asset | preserve alpha, recolor non-transparent pixels |
 | Other settings pages | inspect owning Flutter/native layer first | do not inherit an older build's offsets or verification claims |
 
-Flutter AOT gradient instructions and the decoded 697 snapshot colors have
+Flutter AOT gradient instructions and the decoded 697/702 snapshot colors have
 separate per-build guards. The snapshot is serialized data, not a raw ARGB
 table. Use the Dart 3.3.4 signed integer encoding and preserve the following
 byte; a raw ARGB replacement can crash Settings. Launch and inspect Settings

@@ -7,7 +7,7 @@ bundle="${2:-}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 source "$script_dir/wetype_3_profile.sh"
 if [[ -z "$build" || -z "$bundle" ]]; then
-    echo "usage: $0 684|689|697 SIGNED_BUNDLE" >&2
+    echo "usage: $0 684|689|697|702 SIGNED_BUNDLE" >&2
     exit 2
 fi
 

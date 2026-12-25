@@ -36,7 +36,7 @@ short_version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$s
 build_version=$(/usr/bin/plutil -extract CFBundleVersion raw -o - "$source_bundle/Contents/Info.plist")
 case "$short_version:$build_version" in
     2.2.3:657) verifier=("$script_dir/verify_wetype_657.sh") ;;
-    3.0.1:684|3.0.2:689|3.0.3:697) verifier=("$script_dir/verify_wetype_3.sh" "$build_version") ;;
+    3.0.1:684|3.0.2:689|3.0.3:697|3.0.4:702) verifier=("$script_dir/verify_wetype_3.sh" "$build_version") ;;
     *)
         echo "no install verifier for WeType $short_version ($build_version)" >&2
         exit 1
@@ -51,7 +51,7 @@ if [[ -e "$backup_bundle" ]]; then
     exit 1
 fi
 
-/usr/bin/ditto "$installed_bundle" "$backup_bundle"
+/bin/cp -cRp "$installed_bundle" "$backup_bundle"
 /usr/bin/codesign --verify --deep --strict "$backup_bundle"
 echo "Verified rollback backup: $backup_bundle"
 
@@ -62,13 +62,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Clone on APFS and finish staging before interrupting the active input source.
+/bin/cp -cRp "$source_bundle" "$staging"
+/usr/bin/codesign --verify --deep --strict "$staging"
+/usr/sbin/chown -R root:wheel "$staging"
+
 /usr/bin/pkill -x WeType 2>/dev/null || true
 /usr/bin/pkill -x WeTypeSettings 2>/dev/null || true
 /usr/bin/pkill -x WeTypeFeedback 2>/dev/null || true
 
-/usr/bin/ditto "$source_bundle" "$staging"
-/usr/bin/codesign --verify --deep --strict "$staging"
-/usr/sbin/chown -R root:wheel "$staging"
 /bin/rm -rf "$installed_bundle"
 /bin/mv "$staging" "$installed_bundle"
 /usr/bin/touch "$installed_bundle"
