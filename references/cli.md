@@ -19,7 +19,7 @@ wetype-theme --help --lang zh
 ## After an official update
 
 Once configured, run `wetype-theme apply macBlue` again after updating the
-skill to support the installed release. The CLI verifies the installed Tencent
+CLI to support the installed release. The CLI verifies the installed Tencent
 signature, clones the official app into the work directory, checks its profile,
 and updates only the source path in the configuration. Existing sources are
 verified and never overwritten. A missing or expired identity still needs repair.
@@ -58,6 +58,7 @@ private key or password is copied.
 
 ```text
 wetype-theme list
+wetype-theme sync
 wetype-theme plan macBlue
 wetype-theme build macBlue
 wetype-theme cache-all
