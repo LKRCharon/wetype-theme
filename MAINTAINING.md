@@ -1,38 +1,30 @@
----
-name: wetype-macos-customization
-description: Customize and troubleshoot WeType on macOS, including a cached local CLI for selectable macBlue, rosePink, and wechatGreen themes on builds 657, 684, 689, 697, and 702, guarded patches, signing, installation, post-color TIS checks, input-source recovery, and rollback.
-metadata:
-  version: "0.3.17"
----
-
 # WeType macOS customization
 
-This skill describes a local-test workflow for WeType on macOS. It keeps the
+This guide describes a local-test workflow for WeType on macOS. It keeps the
 official bundle untouched, patches a work copy, signs every nested component
 from the inside out, verifies the result, and only then installs it as a macOS
 input method.
 
 ## Compatibility
 
-The skill name stays stable across WeType releases. Compatibility belongs to
-the skill version and its bundled patch profiles:
+Compatibility is defined by the CLI release and its bundled patch profiles.
 
-| Skill version | WeType version | Support level |
+| CLI version | WeType version | Support level |
 | --- | --- | --- |
-| v0.3.17 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
-| v0.3.17 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
+| v0.3.18 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
+| v0.3.18 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
 
 A later WeType build may retain enough of the same layout for this workflow to
 apply, but native offsets, Flutter AOT instructions, asset records, signing
 targets, or entitlements can change. Identify the package first. The scripts check the
 exact version and source bytes for the selected profile. Re-derive a compatibility profile when they fail, then
-record the build under the same skill instead of creating a new skill.
+record the new profile in this repository.
 
 ## Ownership and sharing boundary
 
 - Use a legally obtained official WeType package and a machine/account the
   operator is authorized to modify.
-- Share this skill, patch source, offset map, and generic scripts. Do not share
+- Share this project, patch source, offset map, and generic scripts. Do not share
   Tencent's app binary, user dictionaries, private keys, exported `.p12`
   files, provisioning profiles, or a signed personal bundle.
 - Apple Development signing is for local development/testing. It is not the
@@ -124,7 +116,7 @@ TextEdit. Read `references/cli.md` for options and behavior.
 For an already configured CLI, run `wetype-theme apply THEME` directly.
 It imports the supported official installation automatically and preserves
 the signing configuration. Use `wetype-theme sync` to import without installing.
-If the build is unknown, stop and adapt the skill before retrying. Compare
+If the build is unknown, stop and adapt the CLI before retrying. Compare
 component hashes first. Reuse unchanged mappings only with matching guards.
 See `references/runtime-theme.md` for the resource-only experiment.
 
@@ -357,7 +349,7 @@ For any new surface:
 6. Patch one layer at a time and preserve gradient hierarchy.
 7. Build from a separate official copy, then sign, verify, and test the actual
    host before claiming end-to-end support.
-8. Add the finding to the reference before sharing the skill.
+8. Add the finding to the reference before sharing the CLI.
 
 The rosePink profile keeps separate gradient stops for each surface:
 

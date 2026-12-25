@@ -101,7 +101,7 @@ not prove that the menu lists WeType or that a physical shortcut works; only
 run text-entry or host tests when one of those behaviors is in question.
 
 For a one-time selection after TIS is clean, compile the optional selector from
-the skill directory. It enables/selects WeType and therefore belongs to a
+the project directory. It enables/selects WeType and therefore belongs to a
 repair or activation task, not a read-only diagnostic check:
 
 ```bash

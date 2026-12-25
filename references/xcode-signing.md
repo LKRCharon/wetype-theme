@@ -6,7 +6,7 @@ free Personal Team eligible for distribution or notarization.
 
 ## What is required
 
-- macOS with Xcode installed and accepted license.
+- macOS with command line tools. Full Xcode is useful for creating or repairing an identity.
 - The operator's Apple Account signed in to Xcode under Xcode > Settings >
   Accounts.
 - An `Apple Development` identity whose certificate and private key are paired
@@ -150,8 +150,8 @@ include the private key. A bare `.cer` is not enough. Xcode's certificate
 export or Keychain Access can create a password-protected `.p12` file.
 
 Import it on the target Mac, then verify with `security find-identity`. Never
-put a `.p12`, password, private key, or Keychain database in the shareable
-skill. Never ask a friend to use another person's private key.
+put a `.p12`, password, private key, or Keychain database in the public
+repository. Never ask a friend to use another person's private key.
 
 ## Entitlements
 

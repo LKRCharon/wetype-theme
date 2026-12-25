@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.app/
+*.bundle/
+*.p12
+*.pfx
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+signing-entitlements*/
+cli-config.plist
+dist/

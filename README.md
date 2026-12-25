@@ -4,12 +4,23 @@
 
 支持微信输入法 2.2.3（657）、3.0.1（684）、3.0.2（689）、3.0.3（697）、3.0.4（702）。697 和 702 还支持设置页控件及「1 微信」预览的配色。旧版部分设置控件可能保留绿色。
 
+## 先检查签名条件
+
+**安装改色版需要本机签名。** 微信输入法的颜色资源也受签名保护。请先运行下面两条只读命令。
+
+```bash
+xcrun --find clang
+security find-identity -v -p codesigning
+```
+
+如果 clang 可用且有有效的 Apple Development 身份，可以直接安装。若显示 `0 valid identities found`，请先看 **[中文签名指南](references/signing-zh.md)**，其中包括 Xcode 申请证书、私钥缺失、多个身份的选择以及证书过期后的处理。已有可用身份时无需每次打开 Xcode。只看主题预览无需签名。
+
 ## 首次安装
 
-准备腾讯官方安装的微信输入法、macOS 命令行开发工具和可用的 Apple Development 签名证书及私钥。首次申请证书可参考[签名指南](references/xcode-signing.md)。工具会对本机副本重新签名。修改后的输入法使用你的签名，部分有安全限制的应用可能不接受。
+请先从官方渠道安装支持的微信输入法。改色版使用你自己的签名，部分有安全限制的应用可能不接受。
 
-1. [下载命令行工具 v0.3.17](https://github.com/LKRCharon/kairong-skills/releases/download/wetype-theme-v0.3.17/wetype-theme-v0.3.17.zip)，解压后将整个 `wetype-theme` 文件夹放到个人主目录。保留此目录，快捷命令会链接到这里。
-2. 在终端运行以下命令。示例从已安装的官方版本创建副本，目标路径须为空。已有改色版的用户请使用之前保存的同版本官方原包。
+1. [下载命令行工具 v0.3.18](https://github.com/LKRCharon/wetype-theme/releases/download/v0.3.18/wetype-theme-v0.3.18.zip)，解压后将整个 `wetype-theme` 文件夹放到个人主目录。保留此目录，快捷命令会链接到这里。
+2. 在终端运行以下命令。示例从已安装的官方版本创建副本，若目标已存在，先确认它是同版本原包。已有改色版的用户请使用之前保存的同版本官方原包。
 
 ```bash
 cd ~/wetype-theme
@@ -23,7 +34,22 @@ fi
 ~/.local/bin/wetype-theme doctor --lang zh
 ```
 
-如果有多个证书，参阅[配置说明](references/cli.md)。已有可用的 `wetype-theme` 命令时无需重复安装。旧快捷方式指向其他目录时，请先用 `ls -l ~/.local/bin/wetype-theme` 确认来源。
+如果有多个证书，参阅[配置说明](references/cli.md)。想先验证签名而不替换输入法，可运行 `~/.local/bin/wetype-theme build macBlue --lang zh`。
+
+## 从 kairong-skills 迁移
+
+已配置过的用户请保留原来的配置、官方包、缓存和备份。解压新版到 `~/wetype-theme` 后，先检查旧链接。仅当它指向旧版 WeType 脚本时，执行下面的迁移。已有普通文件不会被覆盖。
+
+```bash
+ls -l ~/.local/bin/wetype-theme
+if [ -x "$HOME/wetype-theme/scripts/wetype-theme" ] && [ -L "$HOME/.local/bin/wetype-theme" ]; then
+  case "$(readlink "$HOME/.local/bin/wetype-theme")" in
+    */wetype-macos-customization/scripts/wetype-theme)
+      ln -sfn "$HOME/wetype-theme/scripts/wetype-theme" "$HOME/.local/bin/wetype-theme" ;;
+  esac
+fi
+~/.local/bin/wetype-theme doctor --lang zh
+```
 
 ## 换色与更新
 
@@ -45,3 +71,10 @@ fi
 ```
 
 [检查、恢复与回滚](references/installation-and-troubleshooting.md) · [完整命令说明](references/cli.md)
+
+
+## 维护与贡献
+
+[主题贡献说明](Contribution.md) · [版本适配](MAINTAINING.md) · [报告问题](https://github.com/LKRCharon/wetype-theme/issues)
+
+本项目从 [kairong-skills](https://github.com/LKRCharon/kairong-skills/tree/84bad97/skills/wetype-macos-customization) 拆出。感谢 [Kayee0303](https://github.com/LKRCharon/kairong-skills/pull/1) 贡献玫瑰粉主题和 689 支持。项目只发布工具和文档，不包含腾讯程序、用户词库或签名私钥。
