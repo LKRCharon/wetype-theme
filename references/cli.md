@@ -4,6 +4,18 @@ The CLI wraps the validated local workflow. It never downloads WeType,
 modifies the official source bundle, stores credentials, or changes the
 installed app without an explicit `apply` command.
 
+## After an official update
+
+Once configured, run `wetype-theme apply macBlue` again after updating the
+skill to support the installed release. The CLI verifies the installed Tencent
+signature, clones the official app into the work directory, checks its profile,
+and updates only the source path in the configuration. Existing sources are
+verified and never overwritten. A missing or expired identity still needs repair.
+An unknown release or a mismatch stops installation. Use `wetype-theme sync`
+on an official installation to import without signing, sudo or restarting WeType.
+Then `doctor`, `plan` and `build` use that source. On a themed installation
+use the existing verified source instead. Only `apply` installs a candidate.
+
 ## One-time setup
 
 Use an untouched official Tencent-signed bundle whose source fingerprints match

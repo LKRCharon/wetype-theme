@@ -43,6 +43,18 @@ case "$short_version:$build_version" in
         ;;
 esac
 
+require_same_release() {
+    local info="$installed_bundle/Contents/Info.plist"
+    local current_version current_build
+    current_version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$info")
+    current_build=$(/usr/bin/plutil -extract CFBundleVersion raw -o - "$info")
+    [[ "$current_version:$current_build" == "$short_version:$build_version" ]] || {
+        echo "Installed WeType release changed. Refusing to replace it with $short_version ($build_version)." >&2
+        exit 1
+    }
+}
+
+require_same_release
 /bin/bash "${verifier[@]}" "$source_bundle"
 /bin/mkdir -p "$backup_dir"
 backup_bundle="$backup_dir/WeType-installed-before-$build_version-$(date +%Y%m%d-%H%M%S).bundle"
@@ -67,6 +79,7 @@ trap cleanup EXIT
 /usr/bin/codesign --verify --deep --strict "$staging"
 /usr/sbin/chown -R root:wheel "$staging"
 
+require_same_release
 /usr/bin/pkill -x WeType 2>/dev/null || true
 /usr/bin/pkill -x WeTypeSettings 2>/dev/null || true
 /usr/bin/pkill -x WeTypeFeedback 2>/dev/null || true

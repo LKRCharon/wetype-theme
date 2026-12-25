@@ -26,6 +26,7 @@ Usage:
   wetype-theme plan THEME
   wetype-theme build THEME
   wetype-theme cache-all
+  wetype-theme sync
   wetype-theme apply THEME
   wetype-theme status
   wetype-theme tis-check
@@ -331,6 +332,12 @@ prepare_candidate() {
     echo "Created verified signed cache for $theme ($build)."
 }
 
+sync_installed() {
+    [[ "$(/usr/bin/id -u)" -ne 0 ]] || fail "run without sudo"
+    load_config
+    /bin/bash "$script_dir/sync_official.sh" "$installed_bundle" "$work_dir" "$config_file"
+}
+
 cmd="${1:-help}"
 if [[ $# -gt 0 ]]; then shift; fi
 case "$cmd" in
@@ -383,11 +390,23 @@ case "$cmd" in
             echo "Cached candidate: $candidate_bundle"
         done
         ;;
+    sync)
+        [[ $# -eq 0 ]] || fail "sync takes no arguments"
+        sync_installed
+        ;;
     apply)
         validate_theme "$@"
         if [[ "$(/usr/bin/id -u)" -eq 0 ]]; then
             fail "run as the logged-in user, without sudo"
         fi
+        info="$installed_bundle/Contents/Info.plist"
+        current=$(/usr/bin/plutil -extract CFBundleVersion raw -o - "$info")
+        if ! /usr/bin/plutil -extract KairongTheme raw -o - "$info" >/dev/null 2>&1; then
+            sync_installed
+        fi
+        load_config
+        configured=$(/usr/bin/plutil -extract CFBundleVersion raw -o - "$official_bundle/Contents/Info.plist") || fail "missing matching official source for $current"
+        [[ "$configured" == "$current" ]] || fail "installed build $current differs from configured $configured; refusing version change"
         prepare_candidate "$1"
         /bin/bash "$script_dir/install_wetype_and_check.sh" \
             "$candidate_bundle" "$installed_bundle" "$backup_dir"

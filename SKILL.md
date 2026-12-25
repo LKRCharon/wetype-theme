@@ -2,7 +2,7 @@
 name: wetype-macos-customization
 description: Customize and troubleshoot WeType on macOS, including a cached local CLI for selectable macBlue, rosePink, and wechatGreen themes on builds 657, 684, 689, 697, and 702, guarded patches, signing, installation, post-color TIS checks, input-source recovery, and rollback.
 metadata:
-  version: "0.3.15"
+  version: "0.3.16"
 ---
 
 # WeType macOS customization
@@ -19,8 +19,8 @@ the skill version and its bundled patch profiles:
 
 | Skill version | WeType version | Support level |
 | --- | --- | --- |
-| v0.3.15 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
-| v0.3.15 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
+| v0.3.16 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
+| v0.3.16 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
 
 A later WeType build may retain enough of the same layout for this workflow to
 apply, but native offsets, Flutter AOT instructions, asset records, signing
@@ -116,6 +116,15 @@ signature, shortcut bindings, TIS state, and Settings startup. Installation
 requests administrator authentication. If TIS registration needs refreshing, the CLI opens Keyboard settings,
 waits for the source refresh, and reruns the full check. It does not open
 TextEdit. Read `references/cli.md` for options and behavior.
+
+### After an official update
+
+For an already configured CLI, run `wetype-theme apply THEME` directly.
+It imports the supported official installation automatically and preserves
+the signing configuration. Use `wetype-theme sync` to import without installing.
+If the build is unknown, stop and adapt the skill before retrying. Compare
+component hashes first. Reuse unchanged mappings only with matching guards.
+See `references/runtime-theme.md` for the resource-only experiment.
 
 ### 1. Prepare and identify the package
 

@@ -29,3 +29,18 @@ entry and still requires a fresh validated build.
 This is not live recoloring of an already-running WeType process. Revisit that
 only if Tencent exposes a supported runtime theme API or a future package
 contains a user-configurable brand-color resource.
+
+## 3.0.4 (702) resource-only experiment
+
+The official signature seals Resources/Assets.car and MacOS/WeTypeSettings.app.
+A temporary official clone passed strict deep verification. Changing only the
+eleven named colors with the macBlue asset patcher caused the same verification
+to reject a sealed resource. The main executable was untouched. The inspected
+Settings binary exposes ThemeMode strings, but no supported candidate palette
+preference was identified. This does not rule out undocumented configuration.
+The CLI reuses a configured identity. New builds still require local signing.
+
+For release maintenance compare the four source fingerprints and Flutter assets
+against the prior verified copy before disassembling changed sections. Run
+`python3 tests/check_official_sync.py /path/to/official.app` on macOS to test
+import, reuse and rejection of damaged archives in a temporary directory.
