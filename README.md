@@ -6,7 +6,13 @@
 
 ## Windows 适配中
 
-目前仅支持只读排查，尚无经过验证的 Windows 改色版本。预览可直接用浏览器打开仓库中的 `references/theme-picker.html`。以下检查需要下载本分支完整源码和 64 位 Python 3.12 或以上版本。请在源码根目录打开 PowerShell，将示例路径替换为干净的微信输入法程序目录副本。不要选择用户数据目录、词库或整个磁盘。
+目前仅支持只读排查，尚无经过验证的 Windows 改色版本。预览可直接用浏览器打开仓库中的 `references/theme-picker.html`。以下检查需要下载本分支完整源码和 64 位 Python 3.12 或以上版本。请在源码根目录打开 PowerShell。检查不需要申请签名证书。可先尝试自动查找安装目录，同时记录程序版本与当前签名状态。
+
+```powershell
+.\scripts\inspect-wetype.ps1 | Out-File -Encoding utf8 wetype-report.json
+```
+
+未找到时可给脚本传入 `-InstallDir "D:\WeTypeCopy"`。若系统不允许执行脚本，可直接用下面的 Python 命令，仅检查颜色与架构等文件信息。将示例路径替换为干净的微信输入法程序目录副本。不要选择用户数据目录、词库或整个磁盘。
 
 ```powershell
 py -3.12 scripts/wetype_windows.py "D:\WeTypeCopy" | Out-File -Encoding utf8 wetype-report.json
