@@ -1,10 +1,12 @@
 # WeType Theme for Windows · 实验版
 
-适用于 Windows 11 x64 的候选窗换色实验。下载 [Windows ZIP](https://github.com/LKRCharon/wetype-theme/releases/download/win-v0.1.0-alpha.1/wetype-theme-win-v0.1.0-alpha.1.zip)，解压后双击 `wetype-theme.exe`。保持控制台打开，切换到微信输入法并输入拼音。默认跟随 Windows「设置 → 个性化 → 颜色」中的强调色，约两秒刷新一次。
+适用于 Windows 11 x64 的候选窗换色实验。下载 [Windows ZIP](https://github.com/LKRCharon/wetype-theme/releases/download/win-v0.1.0-alpha.2/wetype-theme-win-v0.1.0-alpha.2.zip)，解压后双击 `wetype-theme.exe`。保持控制台打开，切换到微信输入法并输入拼音。默认跟随 Windows「设置 → 个性化 → 颜色」中的强调色，约两秒刷新一次。
 
 **尚未验证真实微信输入法版本。** Windows CI 使用模拟候选窗。程序未签名，不要求管理员权限，不注册登录任务。若系统或组织策略阻止运行，请保留现有安全设置。
 
 ## 选择主题
+
+运行 `.\wetype-theme.exe --help` 查看所有 ID。新增 inkBlue、lakeCyan、pineTeal、irisViolet、burntAmber、clayRed、slateGray。固定主题将匹配到的 #00A86F 映射到深色档，另外两种绿映射到主色。实际是否匹配取决于渲染结果。打开 themes/theme-picker.html 可自定义和[投稿](https://github.com/LKRCharon/wetype-theme/issues/new?template=theme.yml)。
 
 在解压目录中用 PowerShell 运行以下任意一条。切换前请先关闭上一实例。
 

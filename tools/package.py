@@ -14,6 +14,14 @@ if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-alpha\.[0-9]+)?', args.version):
     parser.error('Expected a version like 0.3.19 or 0.1.0-alpha.1')
 dest = root / 'dist'
 dest.mkdir(exist_ok=True)
+# Standalone offline editor, identical for both platforms.
+html = (root / 'themes/theme-picker.html').read_text(encoding='utf-8')
+js = (root / 'themes/theme-palettes.js').read_text(encoding='utf-8')
+marker = '<script src="theme-palettes.js"></script>'
+if html.count(marker) != 1 or '</script' in js.lower():
+    raise ValueError('Cannot embed palette safely')
+(dest / 'wetype-theme-picker.html').write_text(
+    html.replace(marker, '<script>' + js + '</script>'), encoding='utf-8')
 files = {}
 if args.platform == 'mac':
     base = root / 'macos'

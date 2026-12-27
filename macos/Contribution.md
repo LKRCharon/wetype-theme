@@ -1,5 +1,7 @@
 # WeType Theme Contribution
 
+仅提交配色请用[主题投稿表单](https://github.com/LKRCharon/wetype-theme/issues/new?template=theme.yml)，无需编写补丁。维护者在仓库根目录按[共享配色说明](https://github.com/LKRCharon/wetype-theme/blob/main/themes/README.md)核验 JSON，下面的技术路径相对于 macos/。
+
 本文规定新增或调整主题时需要核对的颜色角色、构建配置和验证记录。
 
 ## 1. 提取完整色系

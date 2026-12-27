@@ -1,6 +1,6 @@
 # WeType Theme
 
-在 macOS 上为微信输入法切换蓝色、玫瑰粉或原版绿色。命令行工具可单独运行，无需安装 Codex、AI Skill 或其他项目，也不调用模型。
+在 macOS 上为微信输入法切换 10 种配色。命令行工具可单独运行，无需安装 Codex、AI Skill 或其他项目，也不调用模型。
 
 支持微信输入法 2.2.3（657）、3.0.1（684）、3.0.2（689）、3.0.3（697）、3.0.4（702）。697 和 702 还支持设置页控件及「1 微信」预览的配色。旧版部分设置控件可能保留绿色。
 
@@ -19,7 +19,7 @@ security find-identity -v -p codesigning
 
 请先从官方渠道安装支持的微信输入法。改色版使用你自己的签名，部分有安全限制的应用可能不接受。
 
-1. [下载命令行工具 v0.3.19](https://github.com/LKRCharon/wetype-theme/releases/download/mac-v0.3.19/wetype-theme-mac-v0.3.19.zip)，解压后将整个 `wetype-theme` 文件夹放到个人主目录。保留此目录，快捷命令会链接到这里。
+1. [下载命令行工具 v0.4.0](https://github.com/LKRCharon/wetype-theme/releases/download/mac-v0.4.0/wetype-theme-mac-v0.4.0.zip)，解压后将整个 `wetype-theme` 文件夹放到个人主目录。保留此目录，快捷命令会链接到这里。
 2. 在终端运行以下命令。示例从已安装的官方版本创建副本，若目标已存在，先确认它是同版本原包。已有改色版的用户请使用之前保存的同版本官方原包。
 
 ```bash
@@ -60,7 +60,7 @@ fi
 ~/.local/bin/wetype-theme apply macBlue --lang zh
 ```
 
-可将 `macBlue` 换成 `rosePink` 或 `wechatGreen`。绿色主题仍使用本地签名。要恢复腾讯签名，请恢复已验证的官方备份或重新安装官方版本。省略 `--lang zh` 默认输出英文。
+运行 `wetype-theme list` 查看 10 个主题 ID。可将 `macBlue` 换成 `inkBlue`、`slateGray` 等。预览器支持自定义和[投稿](https://github.com/LKRCharon/wetype-theme/issues/new?template=theme.yml)。绿色主题仍使用本地签名。要恢复腾讯签名，请恢复已验证的官方备份或重新安装官方版本。省略 `--lang zh` 默认输出英文。
 
 微信输入法官方更新后，先确认工具已支持该版本，再直接运行 `apply`。它会自动导入新版官方包并沿用签名配置。只想导入时用 `sync`。未知版本会停止安装。更新工具时将新版解压到原目录位置，保留原来的命令路径。
 

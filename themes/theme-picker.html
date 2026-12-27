@@ -380,6 +380,32 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
     }
+      .candidate-item.selected .number {opacity:1}
+    .appearance-preview {display:grid; gap:12px;align-content:center;padding:18px}
+    .candidate-window {margin:0;width:100%;min-height:48px;padding:5px;background:#fff}
+    .candidate-window.dark {background:#151515}
+    .dark .candidate-item:not(.selected) {color:#ddd}
+    .dark .selected {background:var(--dark-fill)}
+    .preview-grid>section,.candidate-window,.appearance-preview {min-width:0}
+    .candidate-window .candidate-item,.candidate-window .selected {font-size:15px;padding:7px 8px}
+    .candidate-window .number {font-size:12px}
+    .editor {margin:0 0 22px;padding:16px;border:1px solid #cbd4d8;border-radius:10px;background:white}
+    summary {font-weight:650;cursor:pointer}
+    #controls,.actions {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+    #controls label {font-size:12px;display:grid;gap:6px;flex:1 0 90px}
+    #controls input {width:100%;padding:0;border:0;height:36px;cursor:pointer}
+    #controls code {font-size:12px}
+    .actions>* {font:inherit;font-size:14px;border-radius:6px;border:1px solid #adb7c0;padding:8px 12px;background:white;color:#24394d}
+    .actions button,.actions a {cursor:pointer}
+    .actions button:disabled {opacity:.5;cursor:default}
+    .actions a {background:#263749;color:white;text-decoration:none}
+    .actions a:not([href]) {display:none}
+    #feedback,#contrast {font-size:13px;line-height:1.6;margin:10px 0}
+    #feedback {color:#813b0c}
+    .editor textarea {font:12px monospace;max-width:100%;width:100%;height:85px}
+    .theme-choice {flex:1 0 135px}
+    .theme-choice[aria-pressed=true]::after {content:"✓";margin-left:auto}
+    @media(max-width:430px){.theme-choice {flex:1 0 115px;padding:0 8px}.appearance-preview{padding:9px}}
   </style>
 </head>
 <body>
@@ -396,11 +422,22 @@
       <legend>主题</legend>
     </fieldset>
 
+    <details class="editor">
+      <summary>自定义配色与投稿</summary>
+      <p>从任一预设开始，调整下方色块。填写英文 ID 后可导出 JSON，或前往 GitHub 提交审核。编辑只影响本页。</p>
+      <div id="controls"></div>
+      <div class="actions"><input id="slug" aria-label="主题 ID" placeholder="主题 ID，如 oceanMist" maxlength="24">
+      <button id="save" type="button">下载 JSON</button>
+      <a id="submit" target="_blank" rel="noopener noreferrer">前往 GitHub 投稿 ↗</a>
+      <button id="reset" type="button">恢复预设</button></div>
+      <p id="feedback" role="status"></p>
+      <textarea readonly id="json" aria-label="投稿 JSON" spellcheck="false"></textarea>
+    </details>
     <div class="preview-grid">
       <section aria-labelledby="appearance-heading">
         <h2 class="section-title" id="appearance-heading">
           外观示例
-          <small>选中项使用主题主色</small>
+          <small>小字号 · 浅色与深色</small>
         </h2>
         <div class="appearance-preview" id="appearance-preview">
           <div class="candidate-window" aria-label="候选栏预览">
@@ -410,6 +447,7 @@
             <span class="candidate-item"><span class="number">4</span>维新</span>
           </div>
         </div>
+        <p id="contrast" aria-live="polite"></p>
         <div class="selection-label">
           <span>选中背景</span>
           <strong id="selected-readout"></strong>
@@ -470,7 +508,7 @@
         const label = document.createElement("span");
         label.textContent = theme.label;
         button.append(swatch, label);
-        button.addEventListener("click", () => render(name));
+        button.addEventListener("click", () => select(name));
         choices.append(button);
         return button;
       });
@@ -498,8 +536,16 @@
         return row;
       }
 
-      function render(name) {
-        const theme = presets[name];
+      const $ = id => document.getElementById(id);
+      const darkBar = document.querySelector(".candidate-window").cloneNode(true);
+      darkBar.classList.add("dark");
+      darkBar.setAttribute("aria-label","深色候选栏预览");
+      $("appearance-preview").append(darkBar);
+      function render(name, theme) {
+        document.documentElement.style.setProperty("--dark-fill",theme.appearanceSelectedBackgroundDark);
+        const a=theme.nativeCandidate, b=theme.appearanceSelectedBackgroundDark;
+        $("contrast").textContent = "选中字对比度　浅色 " + ratio(a,theme.appearanceSelectedForeground).toFixed(2) +
+          "∶1　深色 " + ratio(b,theme.appearanceSelectedForeground).toFixed(2) + "∶1　·　深色块与底板 " + ratio(b,"#151515").toFixed(2) + "∶1";
         document.documentElement.style.setProperty("--primary", theme.settingsAccent);
         document.documentElement.style.setProperty("--selected-bg", theme.appearanceSelectedBackground);
         document.documentElement.style.setProperty("--selected-fg", theme.appearanceSelectedForeground);
@@ -547,7 +593,73 @@
         }
       }
 
-      render(entries[0][0]);
+      let base;
+      function lum(hex) {
+        const rgb=hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255)
+          .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+        return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+      }
+      function ratio(a,b) {
+        const x=lum(a)+.05,y=lum(b)+.05;
+        return Math.max(x,y)/Math.min(x,y);
+      }
+      const fields={main:"主色",dark:"深色选中",light:"高亮",bright:"渐变中间色",deep:"渐变末端",pale:"浅底",voice:"语音起点"};
+      const inputs={};
+      for(const [key,title] of Object.entries(fields)) {
+        const label=document.createElement("label"),input=document.createElement("input");
+        input.type="color";input.id="color-"+key;inputs[key]=input;
+        label.append(title,input,document.createElement("code"));
+        $("controls").append(label);
+        input.addEventListener("input",()=>update(true));
+      }
+      function select(name) {
+        base=name;
+        const t=presets[name];
+        const values=[t.nativeCandidate,t.appearanceSelectedBackgroundDark,t.appearance[0],t.appearance[1],t.appearance[3],t.paleBackground,t.voiceGradient[0]];
+        Object.values(inputs).forEach((input,i)=>input.value=values[i]);
+        render(name,t);
+        update(false);
+      }
+      function update(edit) {
+        const recipe={id:$("slug").value.trim()};
+        for(const [k,input] of Object.entries(inputs)) {
+          recipe[k]=input.value.toUpperCase();
+          input.nextElementSibling.textContent=recipe[k];
+        }
+        const {id,main,dark,light,bright,deep,pale,voice}=recipe;
+        const steps=[light,bright,main,deep];
+        if(edit) render("",{description:"自定义 · "+(id||"未命名"),nativeCandidate:main,settingsAccent:main,
+          appearanceSelectedBackground:main,appearanceSelectedBackgroundDark:dark,appearanceSelectedForeground:"#FFFFFF",
+          appearance:steps,toolbarPreview:steps,phonePreview:steps,settingsButton:main,paleBackground:pale,
+          buttonGradient:[main,deep],voiceGradient:[voice,deep]});
+        const errors=[];
+        if(!/^[a-z][a-zA-Z0-9]{2,23}$/.test(id)||[...Object.keys(presets),"systemAccent","constructor","prototype","toString","valueOf"].some(n=>n.toLowerCase()===id.toLowerCase()))
+          errors.push("ID 用 3–24 位英文字母或数字，以小写字母开头，不能与已有主题重名。");
+        for(const c of [main,dark]) {
+          if(ratio(c,"#FFFFFF")<4.5) errors.push(c+" 请调深，白字对比度须达到 4.5∶1。");
+          if(ratio(c,"#151515")<3) errors.push(c+" 请调亮，色块与深底须达到 3∶1。");
+        }
+        if(![pale,light,bright,main].every((c,i)=>lum(c)>lum(steps[i]))) errors.push("亮度须依次降低：浅底、高亮、中间色、主色、末端。");
+        if(!/^#(00|FF)/.test(voice)||voice===deep) errors.push("语音起点的红色通道须为 00 或 FF，且与末端不同。");
+        if(Object.values(recipe).some(c=>["#23C891","#00B176","#00A86F","#16AC66","#2AE59F","#1AC785","#00D48E","#E8F7F0"].includes(c))) errors.push("请替换原版保留色。");
+        $("feedback").textContent=errors.join(" ")||"色值检查通过。请在 GitHub 表单中补充使用场景，确认后自行提交。";
+        $("save").disabled=errors.length>0;
+        $("json").value=JSON.stringify(recipe,null,2);
+        $("submit").removeAttribute("href");
+        if(!errors.length) {
+          const query=new URLSearchParams({template:"theme.yml",title:"[Theme] "+id,palette:$("json").value});
+          $("submit").href="https://github.com/LKRCharon/wetype-theme/issues/new?"+query;
+        }
+      }
+      $("slug").addEventListener("input",()=>update(true));
+      $("reset").onclick=()=>select(base);
+      $("save").onclick=()=>{
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(new Blob([$("json").value],{type:"application/json"}));
+        a.download=$("slug").value.trim()+".json";a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      };
+      select("inkBlue");
     })();
   </script>
 </body>
