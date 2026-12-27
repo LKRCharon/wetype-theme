@@ -19,7 +19,7 @@ security find-identity -v -p codesigning
 
 请先从官方渠道安装支持的微信输入法。改色版使用你自己的签名，部分有安全限制的应用可能不接受。
 
-1. [下载命令行工具 v0.3.18](https://github.com/LKRCharon/wetype-theme/releases/download/v0.3.18/wetype-theme-v0.3.18.zip)，解压后将整个 `wetype-theme` 文件夹放到个人主目录。保留此目录，快捷命令会链接到这里。
+1. [下载命令行工具 v0.3.19](https://github.com/LKRCharon/wetype-theme/releases/download/mac-v0.3.19/wetype-theme-mac-v0.3.19.zip)，解压后将整个 `wetype-theme` 文件夹放到个人主目录。保留此目录，快捷命令会链接到这里。
 2. 在终端运行以下命令。示例从已安装的官方版本创建副本，若目标已存在，先确认它是同版本原包。已有改色版的用户请使用之前保存的同版本官方原包。
 
 ```bash
