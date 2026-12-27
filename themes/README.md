@@ -1,13 +1,31 @@
 # 设计与投稿
 
-[下载离线配色器](https://github.com/LKRCharon/wetype-theme/releases/download/mac-v0.4.0/wetype-theme-picker.html) · [打开配色 Issue](https://github.com/LKRCharon/wetype-theme/issues/new?template=theme.yml)
+[下载离线配色器](https://github.com/LKRCharon/wetype-theme/releases/download/mac-v0.5.0/wetype-theme-picker.html) · [打开配色 Issue](https://github.com/LKRCharon/wetype-theme/issues/new?template=theme.yml)
 
 下载 HTML 后用浏览器打开。Mac 包里是 `references/theme-picker.html`，Windows 包里是 `themes/theme-picker.html`。解压包里的 HTML 须与同目录的 JS 放在一起。
 
 1. 点击预设，比较两排小字号候选栏。建议分别在白底文档、暗色编辑器、彩色网页上观察选中项、序号和邻近文字。
-2. 展开「自定义配色与投稿」，输入新的英文 ID，调整七个色块。预览器会提示哪些颜色需要调亮或调暗。颜色检查通过后可下载 JSON。
+2. 展开「自定义配色与投稿」，输入新的英文 ID，调整五个语义色。预览器会提示哪些颜色需要调亮或调暗。颜色检查通过后可下载 JSON。
 3. 点击「前往 GitHub 投稿」，检查表单里的 JSON。若浏览器或 GitHub 未预填，复制下方文本或上传 JSON。补充使用场景及验证信息，再自行提交。投稿是公开的，截图请使用示例文字。
 4. 维护者复核后才会收录到发行版。预览不会更改系统，也不会自动安装投稿附件。不要提交补丁、签名、可执行程序或词库。
+
+## 一份色卡，两端映射
+
+| 语义 | 字段 | 微信绿 | Mac Blue | Rose Pink |
+|---|---|---|---|---|
+| 主色 | primary | #00B176 | #007AFF | #D92D70 |
+| 强调色 | accent | #23C891 | #007AFF | #D92D70 |
+| 深色强调 | darkAccent | #00A86F | #0051D5 | #B71D56 |
+| 高亮色 | highlight | #2AE59F | #64D2FF | #FFA9CA |
+| 浅色背景 | paleBackground | #E8F7F0 | #EAF3FF | #FFF0F5 |
+
+例如下面这份投稿可以直接交给维护工具。主色负责选中的文字底色，强调色可独立用于控件。高亮色用于预览渐变，浅色背景用于弱化区域。
+
+```json
+{"id":"oceanMist","primary":"#245FD1","accent":"#0068C9","darkAccent":"#2563EB","highlight":"#93C5FD","paleBackground":"#EFF6FF"}
+```
+
+自动模式在 sRGB 中混合主色与高亮色得到中间色，主色向黑色混合 30% 得到渐变末端，语音起点按原生通道约束生成。手动模式可独立覆盖。Mac 默认从深色强调派生深色候选，微信绿保留 #00D48E 的特殊候选档。Windows 仅映射前三个已确认的绿色位置，高亮与淡底暂不绘制。
 
 ## 选色依据
 
@@ -27,7 +45,7 @@
 
 ## 维护者导入
 
-从 Issue 保存纯 JSON（最多 2 KiB），在独立源码目录用 Python 3 校验，然后按需加入色卡。仅接收 id、main、dark、light、bright、deep、pale、voice。语音起点红通道受 Mac 实现限制，只接受 00 或 FF。工具会生成原生字面量和各表面配置。
+从 Issue 保存纯 JSON（最多 2 KiB），在独立源码目录用 Python 3 校验，然后按需加入色卡。新版只需 id 和下表五个语义色。bright、deep、voiceStart 可选。旧版七色 JSON 仍可导入，旧主色同时作为强调色。语音起点红通道受 Mac 实现限制，只接受 00 或 FF。维护工具会补齐渐变。平台适配器负责生成原生颜色和指令。
 
 ```bash
 python3 tools/add_theme.py example.json

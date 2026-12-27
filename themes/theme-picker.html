@@ -393,6 +393,7 @@
     summary {font-weight:650;cursor:pointer}
     #controls,.actions {display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
     #controls label {font-size:12px;display:grid;gap:6px;flex:1 0 90px}
+    #controls label[hidden] {display:none}
     #controls input {width:100%;padding:0;border:0;height:36px;cursor:pointer}
     #controls code {font-size:12px}
     .actions>* {font:inherit;font-size:14px;border-radius:6px;border:1px solid #adb7c0;padding:8px 12px;background:white;color:#24394d}
@@ -424,7 +425,8 @@
 
     <details class="editor">
       <summary>自定义配色与投稿</summary>
-      <p>从任一预设开始，调整五个语义色及三个渐变色。填写英文 ID 后可导出 JSON，或前往 GitHub 提交审核。编辑只影响本页。</p>
+      <p>从任一预设开始，调整五个语义色，渐变可自动生成或单独微调。填写英文 ID 后可导出 JSON，或前往 GitHub 提交审核。编辑只影响本页。</p>
+      <label><input type="checkbox" id="autoStops" checked> 自定义时自动生成渐变</label>
       <div id="controls"></div>
       <div class="actions"><input id="slug" aria-label="主题 ID" placeholder="主题 ID，如 oceanMist" maxlength="24">
       <button id="save" type="button">下载 JSON</button>
@@ -630,9 +632,23 @@
         const t=presets[name];
         for(const [key,input] of Object.entries(inputs)) input.value=t[key];
         render(name,t);
+        $("slug").value="";
         update(false);
       }
+      function mix(a,b,percent) {
+        const channel=(s,i)=>parseInt(s.slice(i,i+2),16);
+        return "#"+[1,3,5].map(i=>Math.round((channel(a,i)*(100-percent)+channel(b,i)*percent)/100)
+          .toString(16).padStart(2,"0")).join("").toUpperCase();
+      }
       function update(edit) {
+        const auto=$("autoStops").checked;
+        for(const k of ["bright","deep","voiceStart"]) inputs[k].parentElement.hidden=auto;
+        if(auto && edit) {
+          const main=inputs.primary.value;
+          inputs.bright.value=mix(main,inputs.highlight.value,50);
+          inputs.deep.value=mix(main,"#000000",30);
+          inputs.voiceStart.value=(parseInt(main.slice(1,3),16)>=128?"#FF":"#00")+inputs.bright.value.slice(3);
+        }
         const recipe={id:$("slug").value.trim()};
         for(const [k,input] of Object.entries(inputs)) {
           recipe[k]=input.value.toUpperCase();
@@ -653,6 +669,9 @@
         if(Object.values(recipe).some(c=>["#23C891","#00B176","#00A86F","#16AC66","#2AE59F","#1AC785","#00D48E","#E8F7F0"].includes(c))) errors.push("请替换原版保留色。");
         $("feedback").textContent=errors.join(" ")||"色值检查通过。请在 GitHub 表单中补充使用场景，确认后自行提交。";
         $("save").disabled=errors.length>0;
+        if(auto && edit) {
+          delete recipe.bright; delete recipe.deep; delete recipe.voiceStart;
+        }
         $("json").value=JSON.stringify(recipe,null,2);
         $("submit").removeAttribute("href");
         if(!errors.length) {
@@ -660,6 +679,7 @@
           $("submit").href="https://github.com/LKRCharon/wetype-theme/issues/new?"+query;
         }
       }
+      $("autoStops").onchange=()=>update(true);
       $("slug").addEventListener("input",()=>update(true));
       $("reset").onclick=()=>select(base);
       $("save").onclick=()=>{

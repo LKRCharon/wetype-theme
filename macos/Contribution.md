@@ -21,17 +21,11 @@
 
 ## 2. 更新主题配置
 
-在 `references/theme-palettes.js` 增加主题对象，并保持字段结构与现有主题一致。`appearanceSelectedBackground` 表示外观示例里被选中候选项的实色背景，必须使用候选主色，不能使用 `appearance[0]`、`settingsLight` 或半透明淡化色。`appearanceSelectedForeground` 需保证文字对比度。
+投稿只需提供 primary、accent、darkAccent、highlight、paleBackground 和主题 ID。使用仓库根目录的 tools/add_theme.py 将 JSON 加入 themes/theme-palettes.js，避免手写机器指令。三个渐变端点可选。不要在发布包的副本上维护另一份色卡。
 
-保留独立的色阶：
+macos/scripts/lib/WetypeTheme.pm 从主色生成候选背景、原生 V 菜单字面量及 ARM64 指令。强调色用于设置控件，深色强调默认兼作深色候选预览。官方绿色保留独立候选档和原始语音、图标与渐变。浅色高亮与浅色背景各自映射。
 
-- `appearance`、`phonePreview`、`toolbarPreview`：各自四个渐变停靠点。
-- `buttonGradient`、`voiceGradient`：各自两个渐变停靠点。
-- 候选选中色、设置强调色、深色档、浅色背景、图标颜色：按实际用途分别定义。
-
-候选窗主题主色应在 `nativeCandidate`、`namedColors.candidate` 与 `appearanceSelectedBackground` 之间保持一致。若某个官方表面确实使用不同颜色，应在配置说明及参考文档中写明依据。
-
-`appearanceSelectedBackground` 和 `appearanceSelectedBackgroundDark` 是主题设计值。697 和 702 的构建器会通过 `aot_snapshot_colors.pl` 将设置页的六个颜色值编码为 Dart 有符号变长整数，并保留原始记录宽度。`settingsAccentDark` 单独定义设置页深色档。不能把 ARGB 原始字节直接写入快照；657、684、689 的同类记录暂时保持原值，只有完成对应版本的启动和实际渲染验证后才能启用。
+697 和 702 的构建器会通过 `aot_snapshot_colors.pl` 将设置页的六个颜色值编码为 Dart 有符号变长整数，并保留原始记录宽度。`settingsAccentDark` 单独定义设置页深色档。不能把 ARGB 原始字节直接写入快照；657、684、689 的同类记录暂时保持原值，只有完成对应版本的启动和实际渲染验证后才能启用。
 
 ## 3. 使用预览器
 

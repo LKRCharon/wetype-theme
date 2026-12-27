@@ -11,8 +11,8 @@ Compatibility is defined by the CLI release and its bundled patch profiles.
 
 | CLI version | WeType version | Support level |
 | --- | --- | --- |
-| v0.4.0 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
-| v0.4.0 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
+| v0.5.0 | 2.2.3 (657), 3.0.1 (684), 3.0.2 (689), 3.0.3 (697), and 3.0.4 (702) | Local CLI caches signed themes, checks Settings startup and stable TIS selection, and guides source recovery. Builds 697 and 702 also patch decoded Dart snapshot colors. |
+| v0.5.0 | Other builds | Workflow is reusable. Derive and validate build-specific offsets and resource counts before patching. |
 
 A later WeType build may retain enough of the same layout for this workflow to
 apply, but native offsets, Flutter AOT instructions, asset records, signing

@@ -25,4 +25,4 @@ python3 tools/package.py win 0.1.0-alpha.1
 
 ## 共用色卡
 
-修改 themes 时分别运行两端测试。Windows 在构建时读取所有预设的 nativeCandidate 和 appearanceSelectedBackgroundDark。打包时自动生成 dist/wetype-theme-picker.html，作为独立资产上传到对应的 Mac Release。macOS 的补丁还读取独立渐变与深色值。发布后比对 GitHub 资产 SHA-256 和本地压缩包。
+修改 themes 时分别运行两端测试。Windows 在构建时读取所有预设的 primary、accent、darkAccent、highlight 和 paleBackground。打包时自动生成 dist/wetype-theme-picker.html，作为独立资产上传到对应的 Mac Release。macOS 的补丁还读取独立渐变与深色值。发布后比对 GitHub 资产 SHA-256 和本地压缩包。
