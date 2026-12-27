@@ -17,7 +17,7 @@ class Themes(unittest.TestCase):
             with self.assertRaises(ValueError):
                 add(self.draft, path)
             saved = json.loads(path.read_text().split('=',1)[1].strip()[:-1])
-            self.assertEqual(saved['oceanMist']['nativeCandidate'],'#245FD1')
+            self.assertEqual(saved['oceanMist']['primary'],'#245FD1')
 
     def test_rejects_non_colors_and_low_contrast(self):
         for change in [dict(id='../test'),dict(voice='#11ACDE'),dict(main='#AAAAAA'),
@@ -31,10 +31,17 @@ class Themes(unittest.TestCase):
             if name in ('macBlue','rosePink','wechatGreen','svgCounts'):
                 continue
             with self.subTest(name=name):
-                menu = b''.join(((int.from_bytes(bytes.fromhex(x),'little') >> 5) & 65535)
-                                .to_bytes(2,'little') for x in t['nativeMenuArm64'])
-                self.assertEqual(menu,t['nativeCandidate'].encode()+bytes(1))
-                self.assertEqual(t['appearanceSelectedBackgroundDark'],t['namedColors']['candidateDark'])
-                for color in (t['nativeCandidate'],t['appearanceSelectedBackgroundDark']):
+                self.assertNotIn('nativeMenuArm64',t)
+                self.assertEqual(expand({k:v for k,v in dict(t,id=name).items()
+                                         if k not in ('label','description')}), t)
+                for color in (t['primary'],t['accent'],t['darkAccent']):
                     self.assertGreaterEqual(contrast(color,'#FFFFFF'),4.5)
                     self.assertGreaterEqual(contrast(color,'#151515'),3)
+
+    def test_only_five_roles_needed(self):
+        profile = expand(dict(id='oceanMist',primary='#245FD1',accent='#0068C9',
+                              darkAccent='#2563EB',highlight='#93C5FD',paleBackground='#EFF6FF'))
+        self.assertEqual(profile['accent'],'#0068C9')
+        self.assertNotEqual(profile['primary'],profile['accent'])
+        self.assertEqual(profile['voiceStart'][:3],'#00')
+        self.assertNotEqual(profile['bright'],profile['deep'])

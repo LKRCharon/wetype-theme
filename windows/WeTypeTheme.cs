@@ -9,18 +9,68 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 namespace WeTypeTheme {
+    public sealed class Theme {
+        public readonly int Primary, Accent, DarkAccent, Highlight, PaleBackground;
+        public Theme(int primary, int accent, int darkAccent, int highlight, int paleBackground) {
+            Primary = primary;
+            Accent = accent;
+            DarkAccent = darkAccent;
+            Highlight = highlight;
+            PaleBackground = paleBackground;
+        }
+
+        static int Mix(int rgb, int end, int percent) {
+            int result = 0;
+            for (int shift = 0; shift <= 16; shift += 8) {
+                int channel = (rgb >> shift) & 255;
+                result |= ((channel*(100-percent) + end*percent + 50)/100) << shift;
+            }
+            return result;
+        }
+
+        static double Linear(int channel) {
+            double v = (channel & 255)/255.0;
+            return v <= 0.04045 ? v/12.92 : Math.Pow((v+0.055)/1.055,2.4);
+        }
+        public static double Luminance(int rgb) {
+            return .2126*Linear(rgb >> 16) + .7152*Linear(rgb >> 8) + .0722*Linear(rgb);
+        }
+        // Move along the same hue toward black or white. Preserve in-range accents.
+        static int Fit(int rgb, double low, double high) {
+            double value = Luminance(rgb);
+            if (value >= low && value <= high) return rgb;
+            for (int i=1; i<=100; i++) {
+                int candidate = Mix(rgb, value > high ? 0 : 255, i);
+                double l = Luminance(candidate);
+                if (l >= low && l <= high) return candidate;
+            }
+            throw new InvalidOperationException("Cannot fit accent contrast");
+        }
+        public static Theme FromAccent(int rgb) {
+            int primary = Fit(rgb, .125, .182);
+            int dark = Fit(rgb, .148, .168);
+            return new Theme(primary, rgb, dark, Mix(primary,255,44), Mix(primary,255,92));
+        }
+        public int TransparencyKeyRgb() {
+            int key = 0xff00ff;
+            while (key == Primary || key == Accent || key == DarkAccent) key--;
+            return key;
+        }
+    }
+
     public static class Palette {
         public static int Accent(int abgr) {
             return ((abgr & 255) << 16) | (abgr & 0xff00) | ((abgr >> 16) & 255);
         }
 
         // Render only the original green fill. Text and unrelated pixels remain transparent.
-        public static int Mask(int[] pixels, int target, int dark, int clear) {
+        public static int Mask(int[] pixels, Theme colors, int clear) {
             int count = 0;
             for (int i = 0; i < pixels.Length; i++) {
                 int rgb = pixels[i] & 0xffffff;
                 bool match = rgb == 0x23C891 || rgb == 0x00B176 || rgb == 0x00A86F;
-                pixels[i] = match ? (rgb == 0x00A86F ? dark : target) : clear;
+                pixels[i] = !match ? clear : rgb == 0x00A86F ? colors.DarkAccent
+                    : rgb == 0x23C891 ? colors.Accent : colors.Primary;
                 if (match) count++;
             }
             return count;
@@ -48,12 +98,12 @@ namespace WeTypeTheme {
         readonly HashSet<string> rejected = new HashSet<string>();
         readonly int session = Process.GetCurrentProcess().SessionId;
         DateTime nextScan;
-        int target;
+        Theme colors;
         bool reported;
 
-        public Overlay(string name, int color) {
+        public Overlay(string name, Theme color) {
             theme = name;
-            target = color;
+            colors = color;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
@@ -119,8 +169,8 @@ namespace WeTypeTheme {
             }
             if (theme == "systemAccent") {
                 object value = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\DWM", "AccentColor", null);
-                if (!(value is int)) { target = -1; Warn("No Windows accent available."); }
-                else target = Palette.Accent((int)value);
+                if (!(value is int)) { colors = null; Warn("No Windows accent available."); }
+                else colors = Theme.FromAccent(Palette.Accent((int)value));
             }
         }
         void RefreshMask() {
@@ -128,7 +178,7 @@ namespace WeTypeTheme {
                 Scan();
                 nextScan = DateTime.UtcNow.AddSeconds(2);
             }
-            if (trusted.Count == 0 || target < 0) { Hide(); return; }
+            if (trusted.Count == 0 || colors == null) { Hide(); return; }
             bool shown = false;
             Exception failure = null;
             EnumWindows(delegate(IntPtr h, IntPtr unused) {
@@ -159,12 +209,12 @@ namespace WeTypeTheme {
                     try { if (!PrintWindow(h, dc, 2)) return false; }
                     finally { g.ReleaseHdc(dc); }
                 }
-                int clear = target == 0xff00ff ? 0x00ffff : 0xff00ff;
+                int clear = colors.TransparencyKeyRgb();
                 int[] pixels = new int[w*height];
                 var data = bitmap.LockBits(new Rectangle(0,0,w,height), ImageLockMode.ReadWrite, PixelFormat.Format32bppRgb);
                 try {
                     Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
-                    if (Palette.Mask(pixels, target, theme == "systemAccent" ? target : Shared.Colors[theme][1], clear) < 24) return false;
+                    if (Palette.Mask(pixels, colors, clear) < 24) return false;
                     Marshal.Copy(pixels, 0, data.Scan0, pixels.Length);
                 } finally { bitmap.UnlockBits(data); }
                 TransparencyKey = Color.FromArgb(clear >> 16, (clear >> 8)&255, clear&255);
@@ -199,7 +249,7 @@ namespace WeTypeTheme {
                 SetProcessDpiAwarenessContext(new IntPtr(-4));
                 Application.EnableVisualStyles();
                 Console.WriteLine("Experimental overlay: " + mode + ". Close this console or press Ctrl+C to stop.");
-                using (var form = new Overlay(mode, mode == "systemAccent" ? -1 : Shared.Colors[mode][0])) {
+                using (var form = new Overlay(mode, mode == "systemAccent" ? null : Shared.Colors[mode])) {
                     IntPtr handle = form.Handle;
                     Console.CancelKeyPress += delegate(object sender, ConsoleCancelEventArgs e) {
                         e.Cancel = true;

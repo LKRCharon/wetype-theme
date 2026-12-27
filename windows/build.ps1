@@ -5,20 +5,20 @@ $data = ($palette -replace '^\s*window\.WETYPE_THEME_PRESETS\s*=\s*','' -replace
 $entries = foreach ($prop in $data.PSObject.Properties) {
     if ($prop.Name -eq 'svgCounts') { continue }
     $id = $prop.Name
-    $main = $prop.Value.nativeCandidate
-    $dark = $prop.Value.appearanceSelectedBackgroundDark
     if ($id -cnotmatch '^[a-z][a-zA-Z0-9]{2,23}$' -or $id -eq 'systemAccent') { throw "Invalid theme id" }
-    foreach ($color in @($main, $dark)) {
-        if ($color -notmatch '^#[0-9a-fA-F]{6}$') { throw "Invalid palette" }
+    $colors = foreach ($role in 'primary','accent','darkAccent','highlight','paleBackground') {
+        $color = $prop.Value.$role
+        if ($color -isnot [string] -or $color -notmatch '^#[0-9a-fA-F]{6}$') { throw "Invalid $id $role" }
+        '0x' + $color.Substring(1)
     }
-    '{"' + $id + '", new int[]{0x' + $main.Substring(1) + ',0x' + $dark.Substring(1) + '}}'
+    '{"' + $id + '", new Theme(' + ($colors -join ',') + ')}'
 }
 New-Item -ItemType Directory -Force ../dist | Out-Null
 @"
 using System.Collections.Generic;
 namespace WeTypeTheme {
     static class Shared {
-        public static readonly Dictionary<string,int[]> Colors = new Dictionary<string,int[]> {
+        public static readonly Dictionary<string,Theme> Colors = new Dictionary<string,Theme> {
             $($entries -join ",")
         };
     }

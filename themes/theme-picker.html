@@ -424,7 +424,7 @@
 
     <details class="editor">
       <summary>自定义配色与投稿</summary>
-      <p>从任一预设开始，调整下方色块。填写英文 ID 后可导出 JSON，或前往 GitHub 提交审核。编辑只影响本页。</p>
+      <p>从任一预设开始，调整五个语义色及三个渐变色。填写英文 ID 后可导出 JSON，或前往 GitHub 提交审核。编辑只影响本页。</p>
       <div id="controls"></div>
       <div class="actions"><input id="slug" aria-label="主题 ID" placeholder="主题 ID，如 oceanMist" maxlength="24">
       <button id="save" type="button">下载 JSON</button>
@@ -488,7 +488,18 @@
   <script src="theme-palettes.js"></script>
   <script>
     (() => {
-      const presets = window.WETYPE_THEME_PRESETS;
+      function preview(t) {
+        const appearance=t.appearance || [t.highlight,t.bright,t.primary,t.deep];
+        const phone=[t.phoneLight || appearance[0], ...appearance.slice(1)];
+        return {...t, appearance, phonePreview:phone, toolbarPreview:phone,
+          appearanceSelectedBackground:t.primary, appearanceSelectedForeground:t.foreground || "#FFFFFF",
+          appearanceSelectedBackgroundDark:t.candidateDark || t.darkAccent,
+          settingsAccent:t.accent, settingsButton:t.button || t.buttonStart || t.accent,
+          buttonGradient:[t.buttonStart || t.accent,t.buttonEnd || t.deep],
+          voiceGradient:[t.voiceStart,t.voiceEnd || t.deep]};
+      }
+      const presets = Object.fromEntries(Object.entries(window.WETYPE_THEME_PRESETS)
+        .filter(([,v])=>v.label).map(([name,t])=>[name,preview(t)]));
       const entries = Object.entries(presets).filter(([, theme]) => theme && theme.label);
       const choices = document.querySelector("#theme-choices");
       const paletteLines = document.querySelector("#palette-lines");
@@ -543,7 +554,7 @@
       $("appearance-preview").append(darkBar);
       function render(name, theme) {
         document.documentElement.style.setProperty("--dark-fill",theme.appearanceSelectedBackgroundDark);
-        const a=theme.nativeCandidate, b=theme.appearanceSelectedBackgroundDark;
+        const a=theme.primary, b=theme.appearanceSelectedBackgroundDark;
         $("contrast").textContent = "选中字对比度　浅色 " + ratio(a,theme.appearanceSelectedForeground).toFixed(2) +
           "∶1　深色 " + ratio(b,theme.appearanceSelectedForeground).toFixed(2) + "∶1　·　深色块与底板 " + ratio(b,"#151515").toFixed(2) + "∶1";
         document.documentElement.style.setProperty("--primary", theme.settingsAccent);
@@ -574,7 +585,9 @@
         readout.replaceChildren();
         for (const [label, value] of [
           ["候选主色", theme.appearanceSelectedBackground],
-          ["设置强调色", theme.settingsAccent],
+          ["强调色", theme.accent],
+          ["深色强调", theme.darkAccent],
+          ["高亮色", theme.highlight],
           ["设置按钮", theme.settingsButton],
           ["浅色背景", theme.paleBackground],
         ]) {
@@ -603,7 +616,7 @@
         const x=lum(a)+.05,y=lum(b)+.05;
         return Math.max(x,y)/Math.min(x,y);
       }
-      const fields={main:"主色",dark:"深色选中",light:"高亮",bright:"渐变中间色",deep:"渐变末端",pale:"浅底",voice:"语音起点"};
+      const fields={primary:"主色",accent:"强调色",darkAccent:"深色强调",highlight:"高亮色",paleBackground:"浅色背景",bright:"渐变中间色",deep:"渐变末端",voiceStart:"语音起点"};
       const inputs={};
       for(const [key,title] of Object.entries(fields)) {
         const label=document.createElement("label"),input=document.createElement("input");
@@ -615,8 +628,7 @@
       function select(name) {
         base=name;
         const t=presets[name];
-        const values=[t.nativeCandidate,t.appearanceSelectedBackgroundDark,t.appearance[0],t.appearance[1],t.appearance[3],t.paleBackground,t.voiceGradient[0]];
-        Object.values(inputs).forEach((input,i)=>input.value=values[i]);
+        for(const [key,input] of Object.entries(inputs)) input.value=t[key];
         render(name,t);
         update(false);
       }
@@ -626,16 +638,13 @@
           recipe[k]=input.value.toUpperCase();
           input.nextElementSibling.textContent=recipe[k];
         }
-        const {id,main,dark,light,bright,deep,pale,voice}=recipe;
+        const {id,primary:main,accent,darkAccent:dark,highlight:light,bright,deep,paleBackground:pale,voiceStart:voice}=recipe;
         const steps=[light,bright,main,deep];
-        if(edit) render("",{description:"自定义 · "+(id||"未命名"),nativeCandidate:main,settingsAccent:main,
-          appearanceSelectedBackground:main,appearanceSelectedBackgroundDark:dark,appearanceSelectedForeground:"#FFFFFF",
-          appearance:steps,toolbarPreview:steps,phonePreview:steps,settingsButton:main,paleBackground:pale,
-          buttonGradient:[main,deep],voiceGradient:[voice,deep]});
+        if(edit) render("",preview({...recipe,description:"自定义 · "+(id||"未命名")}));
         const errors=[];
-        if(!/^[a-z][a-zA-Z0-9]{2,23}$/.test(id)||[...Object.keys(presets),"systemAccent","constructor","prototype","toString","valueOf"].some(n=>n.toLowerCase()===id.toLowerCase()))
+        if(!/^[a-z][a-zA-Z0-9]{2,23}$/.test(id)||[...Object.keys(presets),"svgCounts","systemAccent","constructor","prototype","toString","valueOf"].some(n=>n.toLowerCase()===id.toLowerCase()))
           errors.push("ID 用 3–24 位英文字母或数字，以小写字母开头，不能与已有主题重名。");
-        for(const c of [main,dark]) {
+        for(const c of new Set([main,accent,dark])) {
           if(ratio(c,"#FFFFFF")<4.5) errors.push(c+" 请调深，白字对比度须达到 4.5∶1。");
           if(ratio(c,"#151515")<3) errors.push(c+" 请调亮，色块与深底须达到 3∶1。");
         }

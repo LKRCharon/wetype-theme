@@ -34,8 +34,46 @@ sub load_theme {
     die "missing WeType theme name\n" unless defined $name && length $name;
     my $preset = _load_presets()->{$name};
     die "unknown WeType theme '$name'\n" unless ref($preset) eq 'HASH';
+    $preset = _mac_profile($preset);
     _validate_theme($name, $preset);
     return $preset;
+}
+
+# Only the macOS adapter knows about instruction encoding and Apple resource roles.
+sub _mac_profile {
+    my ($t) = @_;
+    my ($main,$accent,$dark,$light,$pale,$bright,$deep,$voice) =
+        @$t{qw(primary accent darkAccent highlight paleBackground bright deep voiceStart)};
+    hex_rgb($_) for ($main,$accent,$dark,$light,$pale,$bright,$deep,$voice);
+    my $selected = $t->{candidateDark} // $dark;
+    my $alt = $t->{candidateAlt} // $main;
+    my $button = $t->{buttonStart} // $accent;
+    my $end = $t->{buttonEnd} // $deep;
+    my $appearance = $t->{appearance} // [$light,$bright,$main,$deep];
+    my $phone = [$t->{phoneLight} // $light, @$appearance[1..3]];
+    my @parts = unpack('v4', $main . chr(0));
+    my @ops = (0xd2800000,0xf2a00000,0xf2c00000,0xf2e00000);
+    my @menu = map { unpack('H*', pack('V',$ops[$_] | ($parts[$_] << 5))) } 0..3;
+    my $red = $t->{voiceRed} // hex(substr($voice,1,2));
+    die "unsupported voice start red channel\n" unless $red == 0 || $red == 255;
+    return {
+        label=>$t->{label}, description=>$t->{description},
+        appearanceSelectedBackground=>$main, appearanceSelectedBackgroundDark=>$selected,
+        appearanceSelectedForeground=>$t->{foreground} // '#FFFFFF',
+        nativeMenuArm64=>\@menu, nativeCandidate=>$main, nativeAccent=>$accent,
+        nativeVoiceAccentLight=>$t->{voiceLight} // $light, nativeVoiceAccent=>$t->{voiceAccent} // $accent,
+        voiceGradient=>[$voice,$t->{voiceEnd} // $deep], voiceTopRed=>$red,
+        buttonGradient=>[$button,$end], deviceGradientStart=>$t->{deviceStart} // $button,
+        deviceGradientEnd=>$t->{deviceEnd} // $end, hotwordGradientStart=>$t->{hotword} // $light,
+        devicePreviewStart=>$t->{deviceLight} // $light, phoneDownloadStart=>$t->{download} // $button,
+        appearance=>$appearance, phonePreview=>$phone, toolbarPreview=>$phone,
+        settingsLight=>$light, settingsAccent=>$accent, settingsAccentDark=>$dark,
+        settingsButton=>$t->{button} // $button, paleBackground=>$pale,
+        namedColors=>{candidate=>$main,candidateAlt=>$alt,candidateDark=>$selected,background=>$pale,accent=>$accent},
+        svgMap=>{'#2AE59F'=>$light,'#23C891'=>$accent,'#00B176'=>$main,
+                 '#1AC785'=>$t->{svgBright} // $bright,'#16AC66'=>$alt},
+        connectIcon=>$t->{icon} // ($t->{candidateAlt} // $accent),
+    };
 }
 
 sub _validate_theme {
