@@ -1,0 +1,1 @@
+../../themes/theme-palettes.js
