@@ -4,6 +4,24 @@
 
 支持微信输入法 2.2.3（657）、3.0.1（684）、3.0.2（689）、3.0.3（697）、3.0.4（702）。697 和 702 还支持设置页控件及「1 微信」预览的配色。旧版部分设置控件可能保留绿色。
 
+## Windows 适配中
+
+目前仅支持只读排查，尚无经过验证的 Windows 改色版本。预览可直接用浏览器打开仓库中的 `references/theme-picker.html`。以下检查需要下载本分支完整源码和 64 位 Python 3.12 或以上版本。请在源码根目录打开 PowerShell。检查不需要申请签名证书。可先尝试自动查找安装目录，同时记录程序版本与当前签名状态。
+
+```powershell
+.\scripts\inspect-wetype.ps1 | Out-File -Encoding utf8 wetype-report.json
+```
+
+未找到时可给脚本传入 `-InstallDir "D:\WeTypeCopy"`。若系统不允许执行脚本，可直接用下面的 Python 命令，仅检查颜色与架构等文件信息。将示例路径替换为干净的微信输入法程序目录副本。不要选择用户数据目录、词库或整个磁盘。
+
+```powershell
+py -3.12 scripts/wetype_windows.py "D:\WeTypeCopy" | Out-File -Encoding utf8 wetype-report.json
+```
+
+报告包含相对文件名、SHA-256、PE 架构和每种颜色编码的前 16 个匹配位置。工具跳过链接、目录联接和超过 512 MiB 的文件。退出码 1 表示读取不完整或未识别到 Windows 程序。分享前检查文件名，并注明「关于」里的版本号。颜色命中仅供定位，不能直接用于替换。无命中也可能是资源压缩或 Windows 采用了其他色值。
+
+维护者可运行 `py -3.12 scripts/test_wetype_windows.py` 检查合成样本。以下安装和签名步骤仅适用于 macOS。
+
 ## 先检查签名条件
 
 **安装改色版需要本机签名。** 微信输入法的颜色资源也受签名保护。请先运行下面两条只读命令。
