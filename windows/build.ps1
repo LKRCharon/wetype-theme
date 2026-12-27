@@ -11,9 +11,9 @@ New-Item -ItemType Directory -Force ../dist | Out-Null
 "namespace WeTypeTheme { static class Shared { public const int Blue=0x$($blue.Substring(1)), Pink=0x$($pink.Substring(1)); } }" | Set-Content -Encoding ASCII ../dist/Shared.cs
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $flags = @('/nologo','/platform:x64','/optimize+','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','WeTypeTheme.cs','../dist/Shared.cs')
-& $csc @flags /out:../dist/wetype-theme.exe
+& $csc /out:../dist/wetype-theme.exe @flags
 if ($LASTEXITCODE) { throw "Compilation failed" }
-& $csc @flags /main:WeTypeTheme.Tests /out:../dist/tests.exe tests/OverlayTests.cs
+& $csc /main:WeTypeTheme.Tests /out:../dist/tests.exe @flags tests/OverlayTests.cs
 if ($LASTEXITCODE) { throw "Test compilation failed" }
 & ../dist/tests.exe
 if ($LASTEXITCODE) { throw "Overlay tests failed" }
