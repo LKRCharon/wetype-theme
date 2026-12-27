@@ -44,7 +44,7 @@ while (<STDIN>) {
     s/^Installed patch verification failed.*/已安装的补丁验证失败，尚未检查快捷键和输入源。/;
     s/^An older recovery bundle.*/旧恢复包可能与当前配置不符。请运行 wetype-theme tis-check --lang zh 单独检查输入源。/;
     s/^wetype-theme: unknown theme: /wetype-theme: 未知主题：/;
-    s/^wetype-theme: specify one theme:.*/wetype-theme: 请选择一个主题 macBlue、rosePink 或 wechatGreen。/;
+    s/^wetype-theme: specify one theme:.*/wetype-theme: 请运行 wetype-theme list 查看可选主题。/;
     s/^wetype-theme: not configured; run: /wetype-theme: 尚未配置，请运行 /;
     s/^wetype-theme: configured signing identity is no longer valid/签名证书已失效，请重新配置签名身份/;
     s/^wetype-theme: run .*without sudo/请以当前登录用户运行，无需 sudo/;

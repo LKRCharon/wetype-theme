@@ -13,9 +13,14 @@ namespace WeTypeTheme {
         public static void Main() {
             Check(Palette.Accent(unchecked((int)0xffd47800)) == 0x0078d4, "Windows ABGR");
             int[] data = {0x00b176,0x00a86f,0x23c891,0xffffff,0x151515};
-            Check(Palette.Mask(data,Shared.Pink,0xff00ff)==3 && data[0]==0xd92d70 && data[3]==0xff00ff && data[4]==0xff00ff,"two appearances and neutral pixels");
+            Check(Palette.Mask(data,Shared.Colors["rosePink"][0],Shared.Colors["rosePink"][1],0xff00ff)==3 && data[0]==0xd92d70 && data[1]==0xb71d56 && data[3]==0xff00ff && data[4]==0xff00ff,"two appearances and neutral pixels");
+            foreach (var pair in Shared.Colors) {
+                var pixels = new int[]{0x00b176, 0x00a86f, 0xffffff};
+                Palette.Mask(pixels,pair.Value[0],pair.Value[1],0xff00ff);
+                Check(pixels[0]==pair.Value[0] && pixels[1]==pair.Value[1] && pixels[2]==0xff00ff,pair.Key);
+            }
             using (var source = new Form())
-            using (var overlay = new Overlay("macBlue",Shared.Blue)) {
+            using (var overlay = new Overlay("macBlue",Shared.Colors["macBlue"][0])) {
                 source.FormBorderStyle=FormBorderStyle.None;
                 source.StartPosition=FormStartPosition.Manual;
                 source.Bounds=new Rectangle(50,50,400,60);

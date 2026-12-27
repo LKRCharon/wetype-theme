@@ -15,12 +15,12 @@ namespace WeTypeTheme {
         }
 
         // Render only the original green fill. Text and unrelated pixels remain transparent.
-        public static int Mask(int[] pixels, int target, int clear) {
+        public static int Mask(int[] pixels, int target, int dark, int clear) {
             int count = 0;
             for (int i = 0; i < pixels.Length; i++) {
                 int rgb = pixels[i] & 0xffffff;
                 bool match = rgb == 0x23C891 || rgb == 0x00B176 || rgb == 0x00A86F;
-                pixels[i] = match ? target : clear;
+                pixels[i] = match ? (rgb == 0x00A86F ? dark : target) : clear;
                 if (match) count++;
             }
             return count;
@@ -164,7 +164,7 @@ namespace WeTypeTheme {
                 var data = bitmap.LockBits(new Rectangle(0,0,w,height), ImageLockMode.ReadWrite, PixelFormat.Format32bppRgb);
                 try {
                     Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
-                    if (Palette.Mask(pixels, target, clear) < 24) return false;
+                    if (Palette.Mask(pixels, target, theme == "systemAccent" ? target : Shared.Colors[theme][1], clear) < 24) return false;
                     Marshal.Copy(pixels, 0, data.Scan0, pixels.Length);
                 } finally { bitmap.UnlockBits(data); }
                 TransparencyKey = Color.FromArgb(clear >> 16, (clear >> 8)&255, clear&255);
@@ -188,8 +188,8 @@ namespace WeTypeTheme {
         [STAThread]
         public static int Main(string[] args) {
             string mode = args.Length == 0 ? "systemAccent" : args[0];
-            if (args.Length > 1 || (mode != "systemAccent" && mode != "macBlue" && mode != "rosePink" && mode != "wechatGreen")) {
-                Console.WriteLine("wetype-theme.exe [systemAccent|macBlue|rosePink|wechatGreen]");
+            if (args.Length > 1 || (mode != "systemAccent" && !Shared.Colors.ContainsKey(mode))) {
+                Console.WriteLine("wetype-theme.exe [systemAccent|" + String.Join("|", Shared.Colors.Keys) + "]");
                 return mode == "--help" ? 0 : 2;
             }
             bool first;
@@ -199,7 +199,7 @@ namespace WeTypeTheme {
                 SetProcessDpiAwarenessContext(new IntPtr(-4));
                 Application.EnableVisualStyles();
                 Console.WriteLine("Experimental overlay: " + mode + ". Close this console or press Ctrl+C to stop.");
-                using (var form = new Overlay(mode, mode == "rosePink" ? Shared.Pink : Shared.Blue)) {
+                using (var form = new Overlay(mode, mode == "systemAccent" ? -1 : Shared.Colors[mode][0])) {
                     IntPtr handle = form.Handle;
                     Console.CancelKeyPress += delegate(object sender, ConsoleCancelEventArgs e) {
                         e.Cancel = true;

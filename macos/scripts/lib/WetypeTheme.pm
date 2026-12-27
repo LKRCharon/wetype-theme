@@ -7,7 +7,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use JSON::PP qw(decode_json);
 
-our @EXPORT_OK = qw(load_theme load_svg_counts hex_rgb);
+our @EXPORT_OK = qw(load_theme load_svg_counts hex_rgb theme_names);
 my $presets;
 
 sub _load_presets {
@@ -22,6 +22,11 @@ sub _load_presets {
     $presets = decode_json($source);
     die "$path: missing theme presets\n" unless ref($presets) eq 'HASH';
     return $presets;
+}
+
+sub theme_names {
+    my $all = _load_presets();
+    return sort grep { $_ ne 'svgCounts' && ref($all->{$_}) eq 'HASH' } keys %$all;
 }
 
 sub load_theme {
@@ -49,6 +54,12 @@ sub _validate_theme {
         unless $theme->{settingsAccent} eq $theme->{nativeAccent};
     hex_rgb($theme->{settingsAccentDark});
     hex_rgb($theme->{appearanceSelectedBackgroundDark});
+    unless ($name =~ /\A(?:macBlue|rosePink|wechatGreen)\z/) {
+        for my $bg ($theme->{appearanceSelectedBackground}, $theme->{appearanceSelectedBackgroundDark}) {
+            die "$name: insufficient candidate contrast\n"
+                unless _contrast_ratio('#FFFFFF', $bg) >= 4.5 && _contrast_ratio('#151515', $bg) >= 3;
+        }
+    }
     hex_rgb($theme->{namedColors}{candidateAlt});
     hex_rgb($theme->{paleBackground});
     for my $field (qw(appearance phonePreview toolbarPreview)) {

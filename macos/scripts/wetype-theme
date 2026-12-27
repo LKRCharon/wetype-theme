@@ -21,7 +21,7 @@ usage() {
         cat <<'ZH'
 微信输入法主题工具
 用法：wetype-theme 命令 [主题] [--lang zh|en]
-主题：macBlue（蓝色）、rosePink（玫瑰粉）、wechatGreen（微信绿）
+主题：运行 wetype-theme list 查看全部主题
 示例：wetype-theme apply macBlue --lang zh
 
   list                 列出主题
@@ -56,7 +56,7 @@ Usage:
   wetype-theme settings-check
 
 Use --lang zh for Chinese output (default: en). 中文示例：wetype-theme apply macBlue --lang zh
-Themes: macBlue, rosePink, wechatGreen
+Themes: run wetype-theme list
 
 Configure once with an untouched official WeType.app. Then `wetype-theme apply macBlue`
 builds, signs, installs, and checks TIS. If TIS needs a source refresh, it opens
@@ -207,7 +207,7 @@ install_cli() {
 }
 
 validate_theme() {
-    [[ $# -eq 1 ]] || fail "specify one theme: macBlue, rosePink, or wechatGreen"
+    [[ $# -eq 1 ]] || fail "specify one theme: run wetype-theme list"
     /usr/bin/perl "$script_dir/theme_query.pl" "$1" appearanceSelectedBackground >/dev/null \
         || fail "unknown theme: $1"
 }
@@ -394,7 +394,7 @@ case "$cmd" in
         usage
         ;;
     list)
-        printf '%s\n' macBlue rosePink wechatGreen
+        /usr/bin/perl "$script_dir/theme_query.pl" --list
         ;;
     install-cli)
         install_cli
@@ -434,7 +434,8 @@ case "$cmd" in
         ;;
     cache-all)
         [[ $# -eq 0 ]] || fail "cache-all does not take arguments"
-        for theme in macBlue rosePink wechatGreen; do
+        names=$(/usr/bin/perl "$script_dir/theme_query.pl" --list)
+        for theme in $names; do
             prepare_candidate "$theme"
             echo "Cached candidate: $candidate_bundle"
         done
